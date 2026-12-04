@@ -1,0 +1,24 @@
+# Credenciales (nunca se suben)
+.env
+.env.*
+!.env.example
+
+# Dependencias y compilados
+node_modules/
+vendor/
+dist/
+build/
+target/
+bin/
+obj/
+.venv/
+__pycache__/
+*.pyc
+
+# Registros
+*.log
+
+# Archivos del sistema y del editor
+.DS_Store
+Thumbs.db
+.idea/
