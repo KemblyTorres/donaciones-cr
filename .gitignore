@@ -1,24 +1,25 @@
-# Credenciales (nunca se suben)
+# Variables de entorno (nunca subir credenciales)
 .env
 .env.*
 !.env.example
 
-# Dependencias y compilados
+# Dependencias de Node.js
 node_modules/
-vendor/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Archivos de compilación
 dist/
 build/
-target/
-bin/
-obj/
-.venv/
-__pycache__/
-*.pyc
 
-# Registros
-*.log
+# Subidas de usuarios (fotos de donaciones)
+backend/uploads/*
+!backend/uploads/.gitkeep
 
-# Archivos del sistema y del editor
+# Sistema operativo y editor
 .DS_Store
 Thumbs.db
 .idea/
+.vscode/
