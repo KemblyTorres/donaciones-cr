@@ -36,4 +36,22 @@ router.get(
     }
 );
 
+// Consultar usuarios (solo administrador)
+router.get(
+    '/usuarios',
+    verificarToken,
+    verificarRol('administrador'),
+    accesoController.consultarUsuarios
+);
+
+
+// Bloquear o activar usuarios (solo administrador)
+router.put(
+    '/usuarios/:id/estado',
+    verificarToken,
+    verificarRol('administrador'),
+    accesoController.actualizarEstadoUsuario
+);
+
+
 module.exports = router;
