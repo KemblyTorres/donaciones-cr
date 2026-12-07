@@ -17,7 +17,7 @@ app.use(bodyParser.json());
 // app.use('/api', require('./routes/accesoRoutes'));          // Gabriel
 // app.use('/api', require('./routes/donacionRoutes'));        // Génesis
 // app.use('/api', require('./routes/solicitudRoutes'));       // Joshua
-// app.use('/api', require('./routes/comunicacionRoutes'));    // Kembly
+app.use('/api', require('./routes/comunicacionRoutes'));    // Kembly
 
 // Ruta de prueba para comprobar que el servidor funciona
 app.get('/api/salud', (req, res) => {
