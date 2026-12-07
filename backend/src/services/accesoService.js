@@ -1,6 +1,8 @@
 
 const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
 const Usuario = require('../models/usuario');
+
 
 // Registrar un usuario
 const registrarUsuario = async (datos) => {
@@ -107,15 +109,27 @@ const iniciarSesion = async (correo, password) => {
         throw new Error('La cuenta se encuentra bloqueada');
     }
 
-    // Devolver información sin exponer la contraseña
-    return {
+    const token = jwt.sign(
+    {
         id: usuario._id,
-        nombre: usuario.nombre,
-        correo: usuario.correo,
-        rol: usuario.rol,
-        organizacionId: usuario.organizacionId,
-        estadoCuenta: usuario.estadoCuenta
-    };
+        rol: usuario.rol
+    },
+    process.env.JWT_SECRET,
+    {
+        expiresIn: '2h'
+    }
+);
+
+// Devolver información del usuario y token
+return {
+    id: usuario._id,
+    nombre: usuario.nombre,
+    correo: usuario.correo,
+    rol: usuario.rol,
+    organizacionId: usuario.organizacionId,
+    estadoCuenta: usuario.estadoCuenta,
+    token
+};
 };
 
 module.exports = {

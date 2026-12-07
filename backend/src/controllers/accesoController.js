@@ -1,10 +1,9 @@
 
 const accesoService = require('../services/accesoService');
 
-// Controlador para registrar usuarios
+//Controlador para registrar usuarios
 const registrarUsuario = async (req, res) => {
     try {
-
         const usuario = await accesoService.registrarUsuario(req.body);
 
         return res.status(201).json({
@@ -13,7 +12,6 @@ const registrarUsuario = async (req, res) => {
         });
 
     } catch (error) {
-
         console.error('Error al registrar usuario:', error.message);
 
         if (error.code === 11000) {
@@ -28,6 +26,32 @@ const registrarUsuario = async (req, res) => {
     }
 };
 
+//Controlador para iniciar sesión
+const iniciarSesion = async (req, res) => {
+    try {
+        const { correo, password } = req.body;
+
+        const usuario = await accesoService.iniciarSesion(
+            correo,
+            password
+        );
+
+        return res.status(200).json({
+            mensaje: 'Inicio de sesión exitoso',
+            usuario
+        });
+
+    } catch (error) {
+        console.error('Error al iniciar sesión:', error.message);
+
+        return res.status(401).json({
+            mensaje: error.message
+        });
+    }
+};
+
+//controladores
 module.exports = {
-    registrarUsuario
+    registrarUsuario,
+    iniciarSesion
 };
