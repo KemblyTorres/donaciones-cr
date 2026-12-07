@@ -14,7 +14,7 @@ app.use(bodyParser.json());
 
 // Rutas de cada módulo: cada integrante quita el // de la suya
 // cuando cree su archivo de rutas.
-// app.use('/api', require('./routes/accesoRoutes'));          // Gabriel
+  app.use('/api', require('./routes/accesoRoutes'));          // Gabriel
 // app.use('/api', require('./routes/donacionRoutes'));        // Génesis
 // app.use('/api', require('./routes/solicitudRoutes'));       // Joshua
 // app.use('/api', require('./routes/comunicacionRoutes'));    // Kembly
