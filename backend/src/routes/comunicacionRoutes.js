@@ -2,6 +2,7 @@
 const express = require('express');
 const router = express.Router();
 const notificacionController = require('../controllers/notificacionController');
+const mensajeController = require('../controllers/mensajeController');
 
 // Notificaciones
 router.post('/notificaciones', notificacionController.crear);
@@ -11,5 +12,13 @@ router.get('/notificaciones/:id', notificacionController.obtener);
 router.put('/notificaciones/:id', notificacionController.actualizar);
 router.patch('/notificaciones/:id/leida', notificacionController.marcarLeida);
 router.delete('/notificaciones/:id', notificacionController.eliminar);
+
+// Mensajes
+router.post('/mensajes', mensajeController.crear);
+router.get('/mensajes', mensajeController.listarPorSolicitud);
+router.patch('/mensajes/solicitud/:solicitudId/leidos', mensajeController.marcarLeidosSolicitud);
+router.get('/mensajes/:id', mensajeController.obtener);
+router.patch('/mensajes/:id/leido', mensajeController.marcarLeido);
+router.delete('/mensajes/:id', mensajeController.eliminar);
 
 module.exports = router;
