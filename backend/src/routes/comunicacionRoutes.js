@@ -3,6 +3,7 @@ const express = require('express');
 const router = express.Router();
 const notificacionController = require('../controllers/notificacionController');
 const mensajeController = require('../controllers/mensajeController');
+const valoracionController = require('../controllers/valoracionController');
 
 // Notificaciones
 router.post('/notificaciones', notificacionController.crear);
@@ -20,5 +21,13 @@ router.patch('/mensajes/solicitud/:solicitudId/leidos', mensajeController.marcar
 router.get('/mensajes/:id', mensajeController.obtener);
 router.patch('/mensajes/:id/leido', mensajeController.marcarLeido);
 router.delete('/mensajes/:id', mensajeController.eliminar);
+
+// Valoraciones
+router.post('/valoraciones', valoracionController.crear);
+router.get('/valoraciones', valoracionController.listar);
+router.get('/valoraciones/promedio/:evaluadoId', valoracionController.promedioUsuario);
+router.get('/valoraciones/:id', valoracionController.obtener);
+router.put('/valoraciones/:id', valoracionController.actualizar);
+router.delete('/valoraciones/:id', valoracionController.eliminar);
 
 module.exports = router;
