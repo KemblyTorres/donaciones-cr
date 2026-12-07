@@ -4,6 +4,7 @@ const router = express.Router();
 const notificacionController = require('../controllers/notificacionController');
 const mensajeController = require('../controllers/mensajeController');
 const valoracionController = require('../controllers/valoracionController');
+const reporteController = require('../controllers/reporteController');
 
 // Notificaciones
 router.post('/notificaciones', notificacionController.crear);
@@ -29,5 +30,11 @@ router.get('/valoraciones/promedio/:evaluadoId', valoracionController.promedioUs
 router.get('/valoraciones/:id', valoracionController.obtener);
 router.put('/valoraciones/:id', valoracionController.actualizar);
 router.delete('/valoraciones/:id', valoracionController.eliminar);
+
+// Reportes de administrador
+router.get('/reportes/valoraciones/ranking', reporteController.rankingValoraciones);
+router.get('/reportes/valoraciones/distribucion', reporteController.distribucionPuntuaciones);
+router.get('/reportes/notificaciones/por-tipo', reporteController.notificacionesPorTipo);
+router.get('/reportes/mensajes/actividad', reporteController.actividadMensajes);
 
 module.exports = router;
