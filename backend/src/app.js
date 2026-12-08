@@ -1,3 +1,4 @@
+
 // src/app.js
 require('dotenv').config();
 const express = require('express');
@@ -13,23 +14,18 @@ connectDB();
 app.use(cors());
 app.use(bodyParser.json());
 
-// Frontend: el backend muestra la carpeta frontend/ (http://localhost:5000)
+// Frontend: el backend muestra la carpeta frontend/
 app.use(express.static(path.join(__dirname, '../../frontend')));
 
-// Rutas de cada módulo: cada integrante quita el // de SU línea
-// cuando cree su archivo de rutas (no toquen las de los demás).
+// Rutas de cada módulo
+app.use('/api', require('./routes/accesoRoutes'));          // Gabriel
+app.use('/api', require('./routes/categoriaRoutes'));       // Gabriel
+app.use('/api', require('./routes/organizacionRoutes'));    // Gabriel
+app.use('/api', require('./routes/incidenciaRoutes'));      // Gabriel
 
-// app.use('/api', require('./routes/accesoRoutes'));          // Gabriel
-
-
-// app.use('/api', require('./routes/donacionRoutes'));        // Génesis
-app.use('/api', require('./routes/donacionRoutes')); // Génesis
-
-// app.use('/api', require('./routes/solicitudRoutes'));       // Joshua
-
-
-app.use('/api', require('./routes/comunicacionRoutes'));       // Kembly
-
+app.use('/api', require('./routes/donacionRoutes'));        // Génesis
+//app.use('/api', require('./routes/solicitudRoutes'));       // Joshua
+app.use('/api', require('./routes/comunicacionRoutes'));    // Kembly
 
 // Ruta de prueba para comprobar que el servidor funciona
 app.get('/api/salud', (req, res) => {
