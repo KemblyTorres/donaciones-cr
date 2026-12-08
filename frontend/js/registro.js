@@ -1,94 +1,100 @@
+const API_URL = "http://localhost:5000/api";
 
-const API_URL = 'http://localhost:5000/api';
+const registroForm = document.getElementById("registroForm");
+const donanteOption = document.getElementById("donanteOption");
+const organizacionOption = document.getElementById("organizacionOption");
+const camposOrganizacion = document.getElementById("camposOrganizacion");
 
-const registroForm = document.getElementById('registroForm');
-const donanteOption = document.getElementById('donanteOption');
-const organizacionOption = document.getElementById('organizacionOption');
-const camposOrganizacion = document.getElementById('camposOrganizacion');
+const nombre = document.getElementById("nombre");
+const correo = document.getElementById("correo");
+const telefono = document.getElementById("telefono");
+const password = document.getElementById("password");
 
-const nombre = document.getElementById('nombre');
-const correo = document.getElementById('correo');
-const telefono = document.getElementById('telefono');
-const password = document.getElementById('password');
+const mensaje = document.getElementById("mensaje");
+const registroButton = document.getElementById("registroButton");
 
-const mensaje = document.getElementById('mensaje');
-const registroButton = document.getElementById('registroButton');
-
-let tipoRegistro = 'donante';
+let tipoRegistro = "donante";
 
 function seleccionarTipo(tipo) {
     tipoRegistro = tipo;
 
-    donanteOption.classList.toggle('active', tipo === 'donante');
-    organizacionOption.classList.toggle('active', tipo === 'organizacion');
+    donanteOption.classList.toggle("active", tipo === "donante");
+    organizacionOption.classList.toggle("active", tipo === "organizacion");
 
-    camposOrganizacion.classList.toggle(
-        'hidden',
-        tipo !== 'organizacion'
-    );
+    camposOrganizacion.classList.toggle("hidden", tipo !== "organizacion");
 
-    if (tipo === 'organizacion') {
-        nombre.previousElementSibling.textContent =
-            'Nombre de la organización';
+    if (tipo === "organizacion") {
+        nombre.previousElementSibling.textContent = "Nombre de la organización";
 
-        nombre.placeholder = 'Nombre de la organización';
+        nombre.placeholder = "Nombre de la organización";
 
-        mensaje.textContent =
-            'El registro de organizaciones requiere habilitar primero su creación en el backend.';
-        mensaje.style.color = '#9a6b16';
+        mensaje.textContent = "";
     } else {
-        nombre.previousElementSibling.textContent = 'Nombre completo';
+        nombre.previousElementSibling.textContent = "Nombre completo";
 
-        nombre.placeholder = 'Tu nombre completo';
+        nombre.placeholder = "Tu nombre completo";
 
-        mensaje.textContent = '';
+        mensaje.textContent = "";
     }
 
-    document.getElementById('cedulaJuridica').required =
-        tipo === 'organizacion';
+    document.getElementById("cedulaJuridica").required = tipo === "organizacion";
 
-    document.getElementById('representante').required =
-        tipo === 'organizacion';
+    document.getElementById("representante").required = tipo === "organizacion";
 
-    document.getElementById('provincia').required =
-        tipo === 'organizacion';
+    document.getElementById("provincia").required = tipo === "organizacion";
 
-    document.getElementById('canton').required =
-        tipo === 'organizacion';
+    document.getElementById("canton").required = tipo === "organizacion";
 }
 
-donanteOption.addEventListener('click', function() {
-    seleccionarTipo('donante');
+donanteOption.addEventListener("click", function () {
+    seleccionarTipo("donante");
 });
 
-organizacionOption.addEventListener('click', function() {
-    seleccionarTipo('organizacion');
+organizacionOption.addEventListener("click", function () {
+    seleccionarTipo("organizacion");
 });
+
 
 registroForm.addEventListener('submit', async function(event) {
     event.preventDefault();
 
-    if (tipoRegistro === 'organizacion') {
-        mensaje.textContent =
-            'Esta opción estará disponible cuando adaptemos el registro de organizaciones en el backend.';
-        mensaje.style.color = '#9a6b16';
-        return;
-    }
+    let datos;
+    let endpoint;
 
-    const datos = {
-        nombre: nombre.value.trim(),
-        correo: correo.value.trim(),
-        telefono: telefono.value.trim(),
-        password: password.value,
-        rol: 'donante'
-    };
+    if (tipoRegistro === 'organizacion') {
+
+        datos = {
+            nombre: nombre.value.trim(),
+            cedulaJuridica: document.getElementById('cedulaJuridica').value.trim(),
+            representante: document.getElementById('representante').value.trim(),
+            provincia: document.getElementById('provincia').value,
+            canton: document.getElementById('canton').value.trim(),
+            correo: correo.value.trim(),
+            telefono: telefono.value.trim(),
+            password: password.value
+        };
+
+        endpoint = '/registro-organizacion';
+
+    } else {
+
+        datos = {
+            nombre: nombre.value.trim(),
+            correo: correo.value.trim(),
+            telefono: telefono.value.trim(),
+            password: password.value,
+            rol: 'donante'
+        };
+
+        endpoint = '/registro';
+    }
 
     mensaje.textContent = 'Creando cuenta...';
     mensaje.style.color = '#167653';
     registroButton.disabled = true;
 
     try {
-        const respuesta = await fetch(`${API_URL}/registro`, {
+        const respuesta = await fetch(`${API_URL}${endpoint}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -104,8 +110,10 @@ registroForm.addEventListener('submit', async function(event) {
             );
         }
 
-        mensaje.textContent =
-            '¡Cuenta creada correctamente! Ya podés iniciar sesión.';
+        mensaje.textContent = tipoRegistro === 'organizacion'
+            ? '¡Organización registrada! Tu solicitud está pendiente de verificación.'
+            : '¡Cuenta creada correctamente! Ya podés iniciar sesión.';
+
         mensaje.style.color = 'green';
 
         registroForm.reset();

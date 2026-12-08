@@ -154,9 +154,114 @@ const consultarUsuarios = async () => {
   return usuarios;
 };
 
+
+const Organizacion = require("../models/organizacion");
+
+// Registrar una organización y su usuario asociado
+const registrarOrganizacion = async (datos) => {
+    const {
+        nombre,
+        cedulaJuridica,
+        representante,
+        provincia,
+        canton,
+        correo,
+        telefono,
+        password
+    } = datos;
+
+    // Validar campos obligatorios
+    if (
+        !nombre || !cedulaJuridica || !representante ||
+        !provincia || !canton || !correo || !telefono || !password
+    ) {
+        throw new Error("Todos los campos son obligatorios");
+    }
+
+    if (password.length < 8) {
+        throw new Error("La contraseña debe tener al menos 8 caracteres");
+    }
+
+    // Verificar correo duplicado
+    const usuarioExistente = await Usuario.findOne({
+        correo: correo.toLowerCase().trim()
+    });
+
+    if (usuarioExistente) {
+        throw new Error("El correo ya se encuentra registrado");
+    }
+
+    // Verificar cédula jurídica duplicada
+    const organizacionExistente = await Organizacion.findOne({
+        cedulaJuridica: cedulaJuridica.trim()
+    });
+
+    if (organizacionExistente) {
+        throw new Error("Ya existe una organización con esa cédula jurídica");
+    }
+
+    // Cifrar contraseña
+    const passwordHash = await bcrypt.hash(password, 10);
+
+    let nuevaOrganizacion;
+
+    try {
+        // Crear organización
+        nuevaOrganizacion = new Organizacion({
+            nombre: nombre.trim(),
+            cedulaJuridica: cedulaJuridica.trim(),
+            provincia,
+            canton,
+            representante: {
+                nombre: representante.trim(),
+                telefono
+            },
+            estadoVerificacion: "pendiente"
+        });
+
+        await nuevaOrganizacion.save();
+
+        // Crear usuario vinculado
+        const nuevoUsuario = new Usuario({
+            nombre: nombre.trim(),
+            correo: correo.toLowerCase().trim(),
+            passwordHash,
+            telefono,
+            rol: "organizacion",
+            organizacionId: nuevaOrganizacion._id,
+            estadoCuenta: "activo"
+        });
+
+        await nuevoUsuario.save();
+
+        return {
+            mensaje: "Organización registrada correctamente",
+            organizacion: nuevaOrganizacion,
+            usuario: {
+                id: nuevoUsuario._id,
+                nombre: nuevoUsuario.nombre,
+                correo: nuevoUsuario.correo,
+                rol: nuevoUsuario.rol,
+                organizacionId: nuevoUsuario.organizacionId,
+                estadoCuenta: nuevoUsuario.estadoCuenta
+            }
+        };
+
+    } catch (error) {
+        // Evitar dejar una organización sin su usuario asociado
+        if (nuevaOrganizacion && nuevaOrganizacion._id) {
+            await Organizacion.findByIdAndDelete(nuevaOrganizacion._id);
+        }
+
+        throw error;
+    }
+};
+
+
 module.exports = {
   registrarUsuario,
   iniciarSesion,
   actualizarEstadoUsuario,
+  registrarOrganizacion,
   consultarUsuarios,
 };

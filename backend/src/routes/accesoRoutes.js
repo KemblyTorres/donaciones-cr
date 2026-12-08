@@ -12,6 +12,9 @@ const {
 // Registrar usuario
 router.post('/registro', accesoController.registrarUsuario);
 
+// Registrar organización
+router.post('/registro-organizacion', accesoController.registrarOrganizacion);
+
 // Iniciar sesión
 router.post('/login', accesoController.iniciarSesion);
 

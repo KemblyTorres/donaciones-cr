@@ -26,6 +26,29 @@ const registrarUsuario = async (req, res) => {
     }
 };
 
+// Controlador para registrar organizaciones
+const registrarOrganizacion = async (req, res) => {
+    try {
+        const resultado = await accesoService.registrarOrganizacion(req.body);
+
+        return res.status(201).json(resultado);
+
+    } catch (error) {
+        console.error('Error al registrar organización:', error.message);
+
+        if (error.code === 11000) {
+            return res.status(409).json({
+                mensaje: 'El correo o la cédula jurídica ya se encuentran registrados'
+            });
+        }
+
+        return res.status(400).json({
+            mensaje: error.message
+        });
+    }
+};
+
+
 //Controlador para iniciar sesión
 const iniciarSesion = async (req, res) => {
     try {
@@ -94,6 +117,7 @@ module.exports = {
     registrarUsuario,
     iniciarSesion,
     actualizarEstadoUsuario,
-    consultarUsuarios
+    consultarUsuarios,
+    registrarOrganizacion
 };
 

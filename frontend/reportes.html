@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reportes - Donaciones CR</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+  <nav class="navbar navbar-dark bg-success">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">Donaciones CR</a>
+      <span class="navbar-text text-white">Reportes</span>
+    </div>
+  </nav>
+
+  <main class="container my-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h1 class="h3 mb-0">Reportes de administrador</h1>
+      <a href="index.html" class="btn btn-outline-secondary btn-sm">Volver al menú</a>
+    </div>
+
+    <div class="row g-4">
+
+      <!-- Reporte 1 -->
+      <div class="col-lg-6">
+        <div class="card h-100">
+          <div class="card-header fw-bold">1. Usuarios mejor valorados</div>
+          <div class="card-body">
+            <form id="form1" class="row g-2 align-items-end mb-3">
+              <div class="col-8">
+                <label class="form-label" for="r1Minimo">Mínimo de valoraciones</label>
+                <input type="number" class="form-control" id="r1Minimo" value="1">
+              </div>
+              <div class="col-4">
+                <button type="submit" class="btn btn-success w-100">Consultar</button>
+              </div>
+            </form>
+            <div id="r1Resultado"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reporte 2 -->
+      <div class="col-lg-6">
+        <div class="card h-100">
+          <div class="card-header fw-bold">2. Distribución de puntuaciones</div>
+          <div class="card-body">
+            <button type="button" class="btn btn-success mb-3" id="btn2">Actualizar</button>
+            <div id="r2Resultado"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reporte 3 -->
+      <div class="col-lg-6">
+        <div class="card h-100">
+          <div class="card-header fw-bold">3. Notificaciones por tipo</div>
+          <div class="card-body">
+            <form id="form3" class="row g-2 align-items-end mb-3">
+              <div class="col-md-5">
+                <label class="form-label" for="r3Usuario">ID del usuario (opcional)</label>
+                <input type="text" class="form-control" id="r3Usuario">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="r3Estado">Estado</label>
+                <select class="form-select" id="r3Estado">
+                  <option value="">Todas</option>
+                  <option value="false">Sin leer</option>
+                  <option value="true">Leídas</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <button type="submit" class="btn btn-success w-100">Consultar</button>
+              </div>
+            </form>
+            <div id="r3Resultado"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reporte 4 -->
+      <div class="col-lg-6">
+        <div class="card h-100">
+          <div class="card-header fw-bold">4. Actividad de mensajes por solicitud</div>
+          <div class="card-body">
+            <form id="form4" class="row g-2 align-items-end mb-3">
+              <div class="col-8">
+                <label class="form-label" for="r4Estado">Estado</label>
+                <select class="form-select" id="r4Estado">
+                  <option value="">Todos</option>
+                  <option value="false">Sin leer</option>
+                  <option value="true">Leídos</option>
+                </select>
+              </div>
+              <div class="col-4">
+                <button type="submit" class="btn btn-success w-100">Consultar</button>
+              </div>
+            </form>
+            <div id="r4Resultado"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="js/reportes.js"></script>
+</body>
+</html>
