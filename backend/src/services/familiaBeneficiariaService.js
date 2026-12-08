@@ -1,43 +1,88 @@
-const FamiliaBeneficiaria = require('../models/familiaBeneficiaria');
+const mongoose = require('mongoose');
 
-// Servicio para gestionar las familias beneficiarias.
+const FamiliaBeneficiaria = require(
+    '../models/familiaBeneficiaria'
+);
+
+// Validar el identificador de la organización.
+function validarOrganizacion(organizacionId) {
+
+    if (!mongoose.isObjectIdOrHexString(organizacionId)) {
+
+        throw new Error('Identificador de organización inválido');
+    }
+}
+
 class FamiliaBeneficiariaService {
 
-    // Obtiene todas las familias beneficiarias.
-    async obtenerTodas() {
-        return await FamiliaBeneficiaria.find()
-            .sort({ fechaRegistro: -1 });
-    }
-
-    // Obtiene una familia por su identificador.
-    async obtenerPorId(id) {
-        return await FamiliaBeneficiaria.findById(id);
-    }
-
     // Obtiene las familias de una organización.
-    async obtenerPorOrganizacion(organizacionId) {
+    async obtenerTodas(organizacionId) {
+
+        validarOrganizacion(organizacionId);
+
         return await FamiliaBeneficiaria.find({
+            organizacionId: organizacionId
+        }).sort({
+            fechaRegistro: -1
+        });
+    }
+
+    // Obtiene una familia por su identificador y organización.
+    async obtenerPorId(id, organizacionId) {
+
+        validarOrganizacion(organizacionId);
+
+        return await FamiliaBeneficiaria.findOne({
+            _id: id,
             organizacionId: organizacionId
         });
     }
 
-    // Obtiene las familias según su estado.
-    async obtenerPorEstado(estado) {
+    // Obtiene las familias de una organización.
+    async obtenerPorOrganizacion(organizacionId) {
+
+        validarOrganizacion(organizacionId);
+
         return await FamiliaBeneficiaria.find({
-            estado: estado
+            organizacionId: organizacionId
+        }).sort({
+            fechaRegistro: -1
         });
     }
 
-    // Obtiene las familias de una provincia.
-    async obtenerPorProvincia(provincia) {
+    // Obtiene las familias según su estado y organización.
+    async obtenerPorEstado(estado, organizacionId) {
+
+        validarOrganizacion(organizacionId);
+
         return await FamiliaBeneficiaria.find({
-            provincia: provincia
+            estado: estado,
+            organizacionId: organizacionId
+        }).sort({
+            fechaRegistro: -1
+        });
+    }
+
+    // Obtiene las familias según su provincia y organización.
+    async obtenerPorProvincia(provincia, organizacionId) {
+
+        validarOrganizacion(organizacionId);
+
+        return await FamiliaBeneficiaria.find({
+            provincia: provincia,
+            organizacionId: organizacionId
+        }).sort({
+            fechaRegistro: -1
         });
     }
 
     // Registra una nueva familia beneficiaria.
     async crear(datos) {
+
+        validarOrganizacion(datos.organizacionId);
+
         const familia = new FamiliaBeneficiaria({
+
             organizacionId: datos.organizacionId,
             nombreResponsable: datos.nombreResponsable,
             identificacionResponsable: datos.identificacionResponsable,
@@ -53,8 +98,11 @@ class FamiliaBeneficiariaService {
         return await familia.save();
     }
 
-    // Actualiza los datos permitidos de una familia.
-    async actualizar(id, datos) {
+    // Actualiza una familia de la organización.
+    async actualizar(id, datos, organizacionId) {
+
+        validarOrganizacion(organizacionId);
+
         const camposPermitidos = [
             'nombreResponsable',
             'identificacionResponsable',
@@ -68,14 +116,21 @@ class FamiliaBeneficiariaService {
         const cambios = {};
 
         camposPermitidos.forEach(campo => {
+
             if (datos[campo] !== undefined) {
+
                 cambios[campo] = datos[campo];
             }
         });
 
-        return await FamiliaBeneficiaria.findByIdAndUpdate(
-            id,
-            { $set: cambios },
+        return await FamiliaBeneficiaria.findOneAndUpdate(
+            {
+                _id: id,
+                organizacionId: organizacionId
+            },
+            {
+                $set: cambios
+            },
             {
                 returnDocument: 'after',
                 runValidators: true
@@ -83,11 +138,21 @@ class FamiliaBeneficiariaService {
         );
     }
 
-    // Desactiva una familia beneficiaria.
-    async desactivar(id) {
-        return await FamiliaBeneficiaria.findByIdAndUpdate(
-            id,
-            { $set: { estado: 'inactiva' } },
+    // Desactiva una familia de la organización.
+    async desactivar(id, organizacionId) {
+
+        validarOrganizacion(organizacionId);
+
+        return await FamiliaBeneficiaria.findOneAndUpdate(
+            {
+                _id: id,
+                organizacionId: organizacionId
+            },
+            {
+                $set: {
+                    estado: 'inactiva'
+                }
+            },
             {
                 returnDocument: 'after',
                 runValidators: true
@@ -95,11 +160,21 @@ class FamiliaBeneficiariaService {
         );
     }
 
-    // Reactiva una familia beneficiaria.
-    async activar(id) {
-        return await FamiliaBeneficiaria.findByIdAndUpdate(
-            id,
-            { $set: { estado: 'activa' } },
+    // Activa una familia de la organización.
+    async activar(id, organizacionId) {
+
+        validarOrganizacion(organizacionId);
+
+        return await FamiliaBeneficiaria.findOneAndUpdate(
+            {
+                _id: id,
+                organizacionId: organizacionId
+            },
+            {
+                $set: {
+                    estado: 'activa'
+                }
+            },
             {
                 returnDocument: 'after',
                 runValidators: true
@@ -108,5 +183,4 @@ class FamiliaBeneficiariaService {
     }
 }
 
-// Exporta una instancia del servicio.
 module.exports = new FamiliaBeneficiariaService();

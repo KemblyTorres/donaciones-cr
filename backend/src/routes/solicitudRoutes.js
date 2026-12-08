@@ -4,83 +4,115 @@ const solicitudController = require(
     '../controllers/solicitudController'
 );
 
+const {
+    verificarToken,
+    verificarRol
+} = require('../middlewares/authMiddleware');
+
+const verificarUsuarioActivo = require(
+    '../middlewares/usuarioActivoMiddleware'
+);
+
+const verificarOrganizacion = require(
+    '../middlewares/organizacionVerificadaMiddleware'
+);
+
 const router = express.Router();
 
-// Obtiene todas las solicitudes.
+// Proteger todas las rutas del módulo.
+router.use(verificarToken);
+router.use(verificarUsuarioActivo);
+router.use(verificarRol('donante', 'organizacion'));
+
+// Verificar la organización cuando corresponda.
+router.use((req, res, next) => {
+
+    if (req.usuario.rol === 'organizacion') {
+
+        return verificarOrganizacion(req, res, next);
+    }
+
+    next();
+});
+
+// Consultar solicitudes.
 router.get(
     '/',
     solicitudController.obtenerTodas
 );
 
-// Obtiene las solicitudes de una organización.
 router.get(
     '/organizacion/:organizacionId',
+    verificarRol('organizacion'),
     solicitudController.obtenerPorOrganizacion
 );
 
-// Obtiene las solicitudes asociadas a un donante.
 router.get(
     '/donante/:donanteId',
+    verificarRol('donante'),
     solicitudController.obtenerPorDonante
 );
 
-// Obtiene las solicitudes asociadas a una donación.
 router.get(
     '/donacion/:donacionId',
     solicitudController.obtenerPorDonacion
 );
 
-// Obtiene las solicitudes de una familia beneficiaria.
 router.get(
     '/familia/:familiaId',
+    verificarRol('organizacion'),
     solicitudController.obtenerPorFamilia
 );
 
-// Obtiene las solicitudes según su estado.
 router.get(
     '/estado/:estado',
     solicitudController.obtenerPorEstado
 );
 
-// Obtiene una solicitud por su identificador.
 router.get(
     '/:id',
     solicitudController.obtenerPorId
 );
 
-// Registra una nueva solicitud.
+// Registrar una solicitud.
 router.post(
     '/',
+    verificarRol('organizacion'),
     solicitudController.crear
 );
 
-// Acepta una solicitud.
+// Aceptar una solicitud.
 router.patch(
     '/:id/aceptar',
+    verificarRol('donante'),
     solicitudController.aceptar
 );
 
-// Rechaza una solicitud.
+// Rechazar una solicitud.
 router.patch(
     '/:id/rechazar',
+    verificarRol('donante'),
     solicitudController.rechazar
 );
 
-// Cancela una solicitud.
+// Cancelar una solicitud.
 router.patch(
     '/:id/cancelar',
+    verificarRol('organizacion'),
     solicitudController.cancelar
 );
 
-// Inicia el proceso de entrega.
+// Iniciar el proceso de entrega.
 router.patch(
     '/:id/iniciar-entrega',
+    verificarRol('donante'),
     solicitudController.iniciarEntrega
 );
 
-// Confirma la recepción de una donación.
+// Confirmar la entrega de una donación.
 router.patch(
     '/:id/confirmar-entrega',
+    verificarRol('organizacion'),
     solicitudController.confirmarEntrega
 );
 

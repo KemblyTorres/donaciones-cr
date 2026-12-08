@@ -3,54 +3,204 @@ const Solicitud = require('../models/solicitud');
 const FamiliaBeneficiaria = require('../models/familiaBeneficiaria');
 const historialEstadoService = require('./historialEstadoService');
 
+// Construye el filtro según el usuario autenticado.
+function obtenerFiltroUsuario(usuario) {
+
+    if (usuario?.estadoCuenta !== 'activo') {
+
+        throw new Error('Usuario no autorizado');
+    }
+
+    if (usuario.rol === 'donante' &&
+        mongoose.isObjectIdOrHexString(usuario._id)) {
+
+        return {
+            donanteId: usuario._id
+        };
+    }
+
+    if (usuario.rol === 'organizacion' &&
+        mongoose.isObjectIdOrHexString(usuario.organizacionId)) {
+
+        return {
+            organizacionId: usuario.organizacionId
+        };
+    }
+
+    throw new Error('Usuario no autorizado');
+}
+
+// Verifica el usuario responsable de una operación.
+async function validarUsuarioResponsable(usuarioId, rol) {
+
+    if (!mongoose.isObjectIdOrHexString(usuarioId)) {
+
+        throw new Error('Identificador de usuario inválido');
+    }
+
+    const usuarios = mongoose.connection.collection('usuarios');
+
+    const usuario = await usuarios.findOne(
+        {
+            _id: new mongoose.Types.ObjectId(usuarioId)
+        },
+        {
+            projection: {
+                _id: 1,
+                rol: 1,
+                organizacionId: 1,
+                estadoCuenta: 1
+            }
+        }
+    );
+
+    if (!usuario) {
+
+        throw new Error('El usuario no existe');
+    }
+
+    if (usuario.estadoCuenta !== 'activo') {
+
+        throw new Error('La cuenta se encuentra bloqueada');
+    }
+
+    if (usuario.rol !== rol) {
+
+        throw new Error('El usuario no tiene permisos para esta operación');
+    }
+
+    // Verifica la organización asociada al usuario.
+    if (rol === 'organizacion') {
+
+        if (!mongoose.isObjectIdOrHexString(
+            usuario.organizacionId
+        )) {
+
+            throw new Error(
+                'El usuario no tiene una organización válida'
+            );
+        }
+
+        const organizaciones =
+            mongoose.connection.collection('organizaciones');
+
+        const organizacion = await organizaciones.findOne({
+            _id: new mongoose.Types.ObjectId(
+                usuario.organizacionId
+            ),
+            estadoVerificacion: 'verificada'
+        });
+
+        if (!organizacion) {
+
+            throw new Error(
+                'La organización no se encuentra verificada'
+            );
+        }
+    }
+
+    return usuario;
+}
 
 // Servicio para gestionar las solicitudes y entregas.
 class SolicitudService {
 
-    // Obtiene todas las solicitudes.
-    async obtenerTodas() {
-        return await Solicitud.find()
-            .sort({ fechaSolicitud: -1 });
+    // Obtiene las solicitudes del usuario autenticado.
+    async obtenerTodas(usuario) {
+
+        const filtro = obtenerFiltroUsuario(usuario);
+
+        return await Solicitud.find(filtro).sort({
+            fechaSolicitud: -1
+        });
     }
 
     // Obtiene una solicitud por su identificador.
-    async obtenerPorId(id) {
-        return await Solicitud.findById(id);
+    async obtenerPorId(id, usuario) {
+
+        const filtro = obtenerFiltroUsuario(usuario);
+
+        return await Solicitud.findOne({
+            _id: id,
+            ...filtro
+        });
     }
 
-    // Obtiene las solicitudes de una organización.
-    async obtenerPorOrganizacion(organizacionId) {
-        return await Solicitud.find({
-            organizacionId: organizacionId
-        }).sort({ fechaSolicitud: -1 });
+    // Obtiene las solicitudes de la organización autenticada.
+    async obtenerPorOrganizacion(organizacionId, usuario) {
+
+        const filtro = obtenerFiltroUsuario(usuario);
+
+        if (usuario.rol !== 'organizacion' ||
+            String(organizacionId) !==
+            String(usuario.organizacionId)) {
+
+            throw new Error('Organización no autorizada');
+        }
+
+        return await Solicitud.find(filtro).sort({
+            fechaSolicitud: -1
+        });
     }
 
-    // Obtiene las solicitudes recibidas por un donante.
-    async obtenerPorDonante(donanteId) {
-        return await Solicitud.find({
-            donanteId: donanteId
-        }).sort({ fechaSolicitud: -1 });
+    // Obtiene las solicitudes del donante autenticado.
+    async obtenerPorDonante(donanteId, usuario) {
+
+        const filtro = obtenerFiltroUsuario(usuario);
+
+        if (usuario.rol !== 'donante' ||
+            String(donanteId) !== String(usuario._id)) {
+
+            throw new Error('Donante no autorizado');
+        }
+
+        return await Solicitud.find(filtro).sort({
+            fechaSolicitud: -1
+        });
     }
 
     // Obtiene las solicitudes asociadas a una donación.
-    async obtenerPorDonacion(donacionId) {
+    async obtenerPorDonacion(donacionId, usuario) {
+
+        const filtro = obtenerFiltroUsuario(usuario);
+
         return await Solicitud.find({
-            donacionId: donacionId
-        }).sort({ fechaSolicitud: -1 });
+            donacionId: donacionId,
+            ...filtro
+        }).sort({
+            fechaSolicitud: -1
+        });
     }
 
     // Obtiene las solicitudes de una familia beneficiaria.
-    async obtenerPorFamilia(familiaId) {
+    async obtenerPorFamilia(familiaId, usuario) {
+
+        const filtro = obtenerFiltroUsuario(usuario);
+
+        if (usuario.rol !== 'organizacion') {
+
+            throw new Error('Usuario no autorizado');
+        }
+
         return await Solicitud.find({
-            familiaId: familiaId
-        }).sort({ fechaSolicitud: -1 });
+            familiaId: familiaId,
+            ...filtro
+        }).sort({
+            fechaSolicitud: -1
+        });
     }
 
     // Obtiene las solicitudes según su estado.
-    async obtenerPorEstado(estado) {
+    async obtenerPorEstado(estado, usuario) {
+
+        const filtro = obtenerFiltroUsuario(usuario);
+
         return await Solicitud.find({
-            estado: estado
-        }).sort({ fechaSolicitud: -1 });
+            estado: estado,
+            ...filtro
+        }).sort({
+            fechaSolicitud: -1
+        });
     }
 
     // Registra una nueva solicitud de donación.
@@ -70,6 +220,20 @@ class SolicitudService {
         const donacionId = new mongoose.Types.ObjectId(datos.donacionId);
         const organizacionId = new mongoose.Types.ObjectId(datos.organizacionId);
 
+        // Verifica el usuario responsable de la solicitud.
+        const usuario = await validarUsuarioResponsable(
+            usuarioId,
+            'organizacion'
+        );
+
+        // Comprueba que el usuario pertenezca a la organización.
+        if (usuario.organizacionId?.toString() !==
+            organizacionId.toString()) {
+
+            throw new Error(
+                'El usuario no pertenece a esta organización'
+            );
+        }
         // Comprueba que la organización exista.
         const organizacion = await organizaciones.findOne({
             _id: organizacionId
@@ -227,8 +391,17 @@ class SolicitudService {
             throw new Error('Identificadores inválidos');
         }
 
-        // Comprueba que la solicitud exista.
-        const solicitud = await Solicitud.findById(id);
+        // Verifica el usuario responsable de la aceptación.
+        await validarUsuarioResponsable(
+            usuarioId,
+            'donante'
+        );
+
+        // Comprueba que la solicitud pertenezca al donante.
+        const solicitud = await Solicitud.findOne({
+            _id: id,
+            donanteId: usuarioId
+        });
 
         if (!solicitud) {
             throw new Error('La solicitud no existe');
@@ -407,8 +580,17 @@ class SolicitudService {
 
         motivoRechazo = motivoRechazo.trim();
 
-        // Comprueba que la solicitud exista.
-        const solicitud = await Solicitud.findById(id);
+        // Verifica el usuario responsable del rechazo.
+        await validarUsuarioResponsable(
+            usuarioId,
+            'donante'
+        );
+
+        // Comprueba que la solicitud pertenezca al donante.
+        const solicitud = await Solicitud.findOne({
+            _id: id,
+            donanteId: usuarioId
+        });
 
         if (!solicitud) {
             throw new Error('La solicitud no existe');
@@ -573,7 +755,6 @@ class SolicitudService {
     async cancelar(id, usuarioId) {
 
         const donaciones = mongoose.connection.collection('donaciones');
-        const usuarios = mongoose.connection.collection('usuarios');
 
         // Valida los identificadores recibidos.
         if (!mongoose.isObjectIdOrHexString(id) ||
@@ -582,39 +763,29 @@ class SolicitudService {
             throw new Error('Identificadores inválidos');
         }
 
-        // Comprueba que la solicitud exista.
-        const solicitud = await Solicitud.findById(id);
+        // Verifica el usuario responsable de la cancelación.
+        const usuario = await validarUsuarioResponsable(
+            usuarioId,
+            'organizacion'
+        );
+
+        // Comprueba que la solicitud pertenezca a la organización.
+        const solicitud = await Solicitud.findOne({
+            _id: id,
+            organizacionId: usuario.organizacionId
+        });
 
         if (!solicitud) {
+
             throw new Error('La solicitud no existe');
         }
 
         // Comprueba que la solicitud esté pendiente.
         if (solicitud.estado !== 'pendiente') {
-            throw new Error('Solo se pueden cancelar solicitudes pendientes');
-        }
 
-        // Obtiene el usuario responsable de la cancelación.
-        const usuario = await usuarios.findOne({
-            _id: new mongoose.Types.ObjectId(usuarioId)
-        });
-
-        if (!usuario) {
-            throw new Error('El usuario no existe');
-        }
-
-        // Comprueba el rol y estado del usuario.
-        if (usuario.rol !== 'organizacion' ||
-            usuario.estadoCuenta !== 'activo') {
-
-            throw new Error('El usuario no tiene permiso para cancelar solicitudes');
-        }
-
-        // Comprueba que el usuario pertenezca a la organización.
-        if (usuario.organizacionId?.toString() !==
-            solicitud.organizacionId.toString()) {
-
-            throw new Error('La solicitud pertenece a otra organización');
+            throw new Error(
+                'Solo se pueden cancelar solicitudes pendientes'
+            );
         }
 
         // Comprueba que la donación exista.
@@ -624,6 +795,15 @@ class SolicitudService {
 
         if (!donacion) {
             throw new Error('La donación no existe');
+        }
+
+        // Verifica el donante asociado a la solicitud.
+        if (donacion.donanteId?.toString() !==
+            solicitud.donanteId.toString()) {
+
+            throw new Error(
+                'El donante de la solicitud no coincide'
+            );
         }
 
         // Comprueba el estado de la donación.
@@ -662,6 +842,7 @@ class SolicitudService {
             const resultado = await donaciones.updateOne(
                 {
                     _id: solicitud.donacionId,
+                    donanteId: solicitud.donanteId,
                     estado: 'solicitada'
                 },
                 {
@@ -755,7 +936,6 @@ class SolicitudService {
     async iniciarEntrega(id, usuarioId) {
 
         const donaciones = mongoose.connection.collection('donaciones');
-        const usuarios = mongoose.connection.collection('usuarios');
 
         // Valida los identificadores recibidos.
         if (!mongoose.isObjectIdOrHexString(id) ||
@@ -764,8 +944,17 @@ class SolicitudService {
             throw new Error('Identificadores inválidos');
         }
 
-        // Comprueba que la solicitud exista.
-        const solicitud = await Solicitud.findById(id);
+        // Verifica el usuario responsable de la entrega.
+        await validarUsuarioResponsable(
+            usuarioId,
+            'donante'
+        );
+
+        // Comprueba que la solicitud pertenezca al donante.
+        const solicitud = await Solicitud.findOne({
+            _id: id,
+            donanteId: usuarioId
+        });
 
         if (!solicitud) {
             throw new Error('La solicitud no existe');
@@ -774,27 +963,6 @@ class SolicitudService {
         // Comprueba que la solicitud esté aceptada.
         if (solicitud.estado !== 'aceptada') {
             throw new Error('La solicitud debe estar aceptada');
-        }
-
-        // Obtiene el usuario responsable de la entrega.
-        const usuario = await usuarios.findOne({
-            _id: new mongoose.Types.ObjectId(usuarioId)
-        });
-
-        if (!usuario) {
-            throw new Error('El usuario no existe');
-        }
-
-        // Comprueba el rol y estado del usuario.
-        if (usuario.rol !== 'donante' ||
-            usuario.estadoCuenta !== 'activo') {
-
-            throw new Error('El usuario no tiene permiso para iniciar entregas');
-        }
-
-        // Comprueba que el usuario sea el donante.
-        if (solicitud.donanteId.toString() !== usuarioId.toString()) {
-            throw new Error('No tiene permiso para iniciar esta entrega');
         }
 
         // Comprueba que la donación exista.
@@ -884,18 +1052,17 @@ class SolicitudService {
 
             throw error;
         }
-        
+
         // Retorna la donación actualizada.
-            return await donaciones.findOne({
-                _id: solicitud.donacionId
-            });
+        return await donaciones.findOne({
+            _id: solicitud.donacionId
+        });
     }
 
     // Confirma la recepción de una donación.
     async confirmarEntrega(id, usuarioId) {
 
         const donaciones = mongoose.connection.collection('donaciones');
-        const usuarios = mongoose.connection.collection('usuarios');
 
         // Valida los identificadores recibidos.
         if (!mongoose.isObjectIdOrHexString(id) ||
@@ -904,8 +1071,17 @@ class SolicitudService {
             throw new Error('Identificadores inválidos');
         }
 
-        // Comprueba que la solicitud exista.
-        const solicitud = await Solicitud.findById(id);
+        // Verifica el usuario que confirma la entrega.
+        const usuario = await validarUsuarioResponsable(
+            usuarioId,
+            'organizacion'
+        );
+
+        // Comprueba que la solicitud pertenezca a la organización.
+        const solicitud = await Solicitud.findOne({
+            _id: id,
+            organizacionId: usuario.organizacionId
+        });
 
         if (!solicitud) {
             throw new Error('La solicitud no existe');
@@ -914,31 +1090,6 @@ class SolicitudService {
         // Comprueba que la solicitud esté aceptada.
         if (solicitud.estado !== 'aceptada') {
             throw new Error('La solicitud debe estar aceptada');
-        }
-
-        // Obtiene el usuario que confirma la entrega.
-        const usuario = await usuarios.findOne({
-            _id: new mongoose.Types.ObjectId(usuarioId)
-        });
-
-        if (!usuario) {
-            throw new Error('El usuario no existe');
-        }
-
-        // Comprueba el rol y estado del usuario.
-        if (usuario.rol !== 'organizacion' ||
-            usuario.estadoCuenta !== 'activo') {
-
-            throw new Error(
-                'El usuario no tiene permiso para confirmar entregas'
-            );
-        }
-
-        // Comprueba que el usuario pertenezca a la organización.
-        if (usuario.organizacionId?.toString() !==
-            solicitud.organizacionId.toString()) {
-
-            throw new Error('La solicitud pertenece a otra organización');
         }
 
         // Comprueba que la donación exista.

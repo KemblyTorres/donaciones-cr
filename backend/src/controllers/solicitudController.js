@@ -37,7 +37,9 @@ class SolicitudController {
         try {
 
             const solicitudes =
-                await solicitudService.obtenerTodas();
+                await solicitudService.obtenerTodas(
+                    req.usuario
+                );
 
             return res.status(200).json(solicitudes);
 
@@ -62,7 +64,10 @@ class SolicitudController {
             }
 
             const solicitud =
-                await solicitudService.obtenerPorId(id);
+                await solicitudService.obtenerPorId(
+                    id,
+                    req.usuario
+                );
 
             if (!solicitud) {
 
@@ -80,6 +85,7 @@ class SolicitudController {
     }
 
     // Obtiene las solicitudes de una organización.
+    // Obtiene las solicitudes de la organización autenticada.
     async obtenerPorOrganizacion(req, res) {
 
         try {
@@ -93,9 +99,19 @@ class SolicitudController {
                 });
             }
 
+            if (req.usuario.rol !== 'organizacion' ||
+                String(organizacionId) !==
+                String(req.usuario.organizacionId)) {
+
+                return res.status(403).json({
+                    mensaje: 'No tiene acceso a esta organización'
+                });
+            }
+
             const solicitudes =
                 await solicitudService.obtenerPorOrganizacion(
-                    organizacionId
+                    organizacionId,
+                    req.usuario
                 );
 
             return res.status(200).json(solicitudes);
@@ -107,6 +123,7 @@ class SolicitudController {
     }
 
     // Obtiene las solicitudes asociadas a un donante.
+    // Obtiene las solicitudes del donante autenticado.
     async obtenerPorDonante(req, res) {
 
         try {
@@ -120,9 +137,19 @@ class SolicitudController {
                 });
             }
 
+            if (req.usuario.rol !== 'donante' ||
+                String(donanteId) !==
+                String(req.usuario._id)) {
+
+                return res.status(403).json({
+                    mensaje: 'No tiene acceso a las solicitudes de este donante'
+                });
+            }
+
             const solicitudes =
                 await solicitudService.obtenerPorDonante(
-                    donanteId
+                    donanteId,
+                    req.usuario
                 );
 
             return res.status(200).json(solicitudes);
@@ -149,7 +176,8 @@ class SolicitudController {
 
             const solicitudes =
                 await solicitudService.obtenerPorDonacion(
-                    donacionId
+                    donacionId,
+                    req.usuario
                 );
 
             return res.status(200).json(solicitudes);
@@ -176,7 +204,8 @@ class SolicitudController {
 
             const solicitudes =
                 await solicitudService.obtenerPorFamilia(
-                    familiaId
+                    familiaId,
+                    req.usuario
                 );
 
             return res.status(200).json(solicitudes);
@@ -209,7 +238,10 @@ class SolicitudController {
             }
 
             const solicitudes =
-                await solicitudService.obtenerPorEstado(estado);
+                await solicitudService.obtenerPorEstado(
+                    estado,
+                    req.usuario
+                );
 
             return res.status(200).json(solicitudes);
 

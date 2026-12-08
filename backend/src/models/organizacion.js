@@ -59,6 +59,8 @@ const organizacionSchema = new mongoose.Schema({
         default: Date.now
     }
 
+}, {
+    collection: 'organizaciones'
 });
 
 module.exports = mongoose.model('Organizacion', organizacionSchema);

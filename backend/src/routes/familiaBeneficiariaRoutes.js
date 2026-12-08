@@ -4,57 +4,71 @@ const familiaBeneficiariaController = require(
     '../controllers/familiaBeneficiariaController'
 );
 
+const {
+    verificarToken,
+    verificarRol
+} = require('../middlewares/authMiddleware');
+
+const verificarUsuarioActivo = require(
+    '../middlewares/usuarioActivoMiddleware'
+);
+
+const verificarOrganizacion = require(
+    '../middlewares/organizacionVerificadaMiddleware'
+);
+
 const router = express.Router();
 
-// Obtiene todas las familias beneficiarias.
+// Proteger todas las rutas del módulo.
+router.use(verificarToken);
+router.use(verificarUsuarioActivo);
+router.use(verificarRol('organizacion'));
+router.use(verificarOrganizacion);
+// Consultar familias beneficiarias.
 router.get(
     '/',
     familiaBeneficiariaController.obtenerTodas
 );
 
-// Obtiene las familias de una organización.
 router.get(
     '/organizacion/:organizacionId',
     familiaBeneficiariaController.obtenerPorOrganizacion
 );
 
-// Obtiene las familias según su estado.
 router.get(
     '/estado/:estado',
     familiaBeneficiariaController.obtenerPorEstado
 );
 
-// Obtiene las familias según su provincia.
 router.get(
     '/provincia/:provincia',
     familiaBeneficiariaController.obtenerPorProvincia
 );
 
-// Obtiene una familia por su identificador.
 router.get(
     '/:id',
     familiaBeneficiariaController.obtenerPorId
 );
 
-// Registra una nueva familia beneficiaria.
+// Registrar una familia beneficiaria.
 router.post(
     '/',
     familiaBeneficiariaController.crear
 );
 
-// Actualiza una familia beneficiaria.
+// Actualizar una familia beneficiaria.
 router.put(
     '/:id',
     familiaBeneficiariaController.actualizar
 );
 
-// Desactiva una familia beneficiaria.
+// Desactivar una familia beneficiaria.
 router.patch(
     '/:id/desactivar',
     familiaBeneficiariaController.desactivar
 );
 
-// Activa una familia beneficiaria.
+// Activar una familia beneficiaria.
 router.patch(
     '/:id/activar',
     familiaBeneficiariaController.activar

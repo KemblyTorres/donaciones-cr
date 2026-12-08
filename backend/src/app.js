@@ -39,14 +39,9 @@ app.use('/api', require('./routes/incidenciaRoutes'));
 app.use('/api', require('./routes/donacionRoutes'));
 
 // Módulo de solicitudes y entregas - Joshua.
-if (process.env.PRUEBAS_LOCALES === 'true') {
-
-    app.use('/api/familias', familiaBeneficiariaRoutes);
-    app.use('/api/historial', historialEstadoRoutes);
-    app.use('/api/solicitudes', solicitudRoutes);
-
-    console.log('Rutas de pruebas locales habilitadas');
-}
+app.use('/api/familias', familiaBeneficiariaRoutes);
+app.use('/api/historial', historialEstadoRoutes);
+app.use('/api/solicitudes', solicitudRoutes);
 
 // Módulo de comunicación - Kembly.
 app.use('/api', require('./routes/comunicacionRoutes'));

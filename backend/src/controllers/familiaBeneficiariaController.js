@@ -25,13 +25,15 @@ function manejarError(res, error) {
 
 class FamiliaBeneficiariaController {
 
-    // Obtiene todas las familias beneficiarias.
+    // Obtiene las familias de la organización autenticada.
     async obtenerTodas(req, res) {
 
         try {
 
             const familias =
-                await familiaBeneficiariaService.obtenerTodas();
+                await familiaBeneficiariaService.obtenerPorOrganizacion(
+                    req.usuario.organizacionId
+                );
 
             return res.status(200).json(familias);
 
@@ -56,7 +58,10 @@ class FamiliaBeneficiariaController {
             }
 
             const familia =
-                await familiaBeneficiariaService.obtenerPorId(id);
+                await familiaBeneficiariaService.obtenerPorId(
+                    id,
+                    req.usuario.organizacionId
+                );
 
             if (!familia) {
 
@@ -87,9 +92,17 @@ class FamiliaBeneficiariaController {
                 });
             }
 
+            if (String(organizacionId) !==
+                String(req.usuario.organizacionId)) {
+
+                return res.status(403).json({
+                    mensaje: 'No tiene acceso a esta organización'
+                });
+            }
+
             const familias =
                 await familiaBeneficiariaService.obtenerPorOrganizacion(
-                    organizacionId
+                    req.usuario.organizacionId
                 );
 
             return res.status(200).json(familias);
@@ -121,7 +134,8 @@ class FamiliaBeneficiariaController {
 
             const familias =
                 await familiaBeneficiariaService.obtenerPorEstado(
-                    estado
+                    estado,
+                    req.usuario.organizacionId
                 );
 
             return res.status(200).json(familias);
@@ -158,7 +172,8 @@ class FamiliaBeneficiariaController {
 
             const familias =
                 await familiaBeneficiariaService.obtenerPorProvincia(
-                    provincia
+                    provincia,
+                    req.usuario.organizacionId
                 );
 
             return res.status(200).json(familias);
@@ -174,7 +189,10 @@ class FamiliaBeneficiariaController {
 
         try {
 
-            const datos = req.body;
+            const datos = {
+                ...req.body,
+                organizacionId: req.usuario.organizacionId
+            };
 
             const familia =
                 await familiaBeneficiariaService.crear(datos);
@@ -207,7 +225,8 @@ class FamiliaBeneficiariaController {
             const familia =
                 await familiaBeneficiariaService.actualizar(
                     id,
-                    req.body
+                    req.body,
+                    req.usuario.organizacionId
                 );
 
             if (!familia) {
@@ -243,7 +262,10 @@ class FamiliaBeneficiariaController {
             }
 
             const familia =
-                await familiaBeneficiariaService.desactivar(id);
+                await familiaBeneficiariaService.desactivar(
+                    id,
+                    req.usuario.organizacionId
+                );
 
             if (!familia) {
 
@@ -278,7 +300,10 @@ class FamiliaBeneficiariaController {
             }
 
             const familia =
-                await familiaBeneficiariaService.activar(id);
+                await familiaBeneficiariaService.activar(
+                    id,
+                    req.usuario.organizacionId
+                );
 
             if (!familia) {
 

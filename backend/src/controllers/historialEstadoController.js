@@ -25,13 +25,15 @@ function manejarError(res, error) {
 
 class HistorialEstadoController {
 
-    // Obtiene todos los registros históricos.
+    // Obtiene todos los registros históricos autorizados.
     async obtenerTodos(req, res) {
 
         try {
 
             const historial =
-                await historialEstadoService.obtenerTodos();
+                await historialEstadoService.obtenerTodos(
+                    req.usuario
+                );
 
             return res.status(200).json(historial);
 
@@ -56,7 +58,10 @@ class HistorialEstadoController {
             }
 
             const registro =
-                await historialEstadoService.obtenerPorId(id);
+                await historialEstadoService.obtenerPorId(
+                    id,
+                    req.usuario
+                );
 
             if (!registro) {
 
@@ -89,7 +94,8 @@ class HistorialEstadoController {
 
             const historial =
                 await historialEstadoService.obtenerPorDonacion(
-                    donacionId
+                    donacionId,
+                    req.usuario
                 );
 
             return res.status(200).json(historial);
@@ -116,7 +122,8 @@ class HistorialEstadoController {
 
             const historial =
                 await historialEstadoService.obtenerPorUsuario(
-                    usuarioId
+                    usuarioId,
+                    req.usuario
                 );
 
             return res.status(200).json(historial);
@@ -152,7 +159,8 @@ class HistorialEstadoController {
 
             const historial =
                 await historialEstadoService.obtenerPorEstado(
-                    estado
+                    estado,
+                    req.usuario
                 );
 
             return res.status(200).json(historial);
@@ -163,7 +171,7 @@ class HistorialEstadoController {
         }
     }
 
-    // Obtiene el último cambio de estado de una donación.
+    // Obtiene el último cambio de estado autorizado.
     async obtenerUltimoEstado(req, res) {
 
         try {
@@ -179,7 +187,8 @@ class HistorialEstadoController {
 
             const registro =
                 await historialEstadoService.obtenerUltimoEstado(
-                    donacionId
+                    donacionId,
+                    req.usuario
                 );
 
             if (!registro) {
