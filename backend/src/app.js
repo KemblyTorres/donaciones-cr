@@ -23,7 +23,7 @@ app.use(express.static(path.join(__dirname, '../../frontend')));
 
 
 // app.use('/api', require('./routes/donacionRoutes'));        // Génesis
-
+app.use('/api', require('./routes/donacionRoutes')); // Génesis
 
 // app.use('/api', require('./routes/solicitudRoutes'));       // Joshua
 
