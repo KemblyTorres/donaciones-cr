@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mensajes - Donaciones CR</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+  <nav class="navbar navbar-dark bg-success">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">Donaciones CR</a>
+      <span class="navbar-text text-white">Mensajes</span>
+    </div>
+  </nav>
+
+  <main class="container my-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h1 class="h3 mb-0">Mensajes de la entrega</h1>
+      <a href="index.html" class="btn btn-outline-secondary btn-sm">Volver al menú</a>
+    </div>
+
+    <div id="alerta"></div>
+
+    <!-- Selección de la conversación -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <form id="formConversacion" class="row g-3 align-items-end">
+          <div class="col-md-5">
+            <label class="form-label" for="solicitudId">ID de la solicitud</label>
+            <input type="text" class="form-control" id="solicitudId" value="6540a1000000000000000006" required>
+          </div>
+          <div class="col-md-5">
+            <label class="form-label" for="usuarioId">Mi ID de usuario</label>
+            <input type="text" class="form-control" id="usuarioId" value="6540a1000000000000000001" required>
+          </div>
+          <div class="col-md-2">
+            <button type="submit" class="btn btn-success w-100">Ver conversación</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Conversación -->
+    <div class="card">
+      <div class="card-header d-flex justify-content-between">
+        <span class="fw-bold">Conversación</span>
+        <span class="text-muted" id="contador"></span>
+      </div>
+      <div class="card-body bg-body-secondary" id="conversacion" style="height: 400px; overflow-y: auto;"></div>
+      <div class="card-footer">
+        <form id="formEnviar" class="d-flex gap-2">
+          <input type="text" class="form-control" id="texto" placeholder="Escriba su mensaje">
+          <button type="submit" class="btn btn-success">Enviar</button>
+        </form>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="js/mensajes.js"></script>
+</body>
+</html>
