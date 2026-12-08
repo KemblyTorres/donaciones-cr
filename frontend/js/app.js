@@ -44,12 +44,11 @@ loginForm.addEventListener("submit", async function (event) {
 
     if (datos.usuario.rol === "administrador") {
       window.location.href = "pages/admin.html";
-    } else if (datos.usuario.rol === "donante") {
-      mensaje.textContent =
-        "Inicio exitoso. Próximamente tendrás tu panel de donante.";
-    } else if (datos.usuario.rol === "organizacion") {
-      mensaje.textContent =
-        "Inicio exitoso. Próximamente tendrás tu panel de organización.";
+    } else if (
+      datos.usuario.rol === "donante" ||
+      datos.usuario.rol === "organizacion"
+    ) {
+      window.location.href = "index.html";
     }
   } catch (error) {
     mensaje.textContent = error.message;
