@@ -95,3 +95,4 @@
 
   print('Índices de campañas configurados');
 }
+}
