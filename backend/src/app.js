@@ -1,9 +1,11 @@
+require('dotenv').config();
+
 const express = require('express');
+const path = require('path');
 const cors = require('cors');
-const dotenv = require('dotenv');
 const conectarDB = require('./config/db');
 
-// Importación de las rutas.
+// Importación de las rutas del módulo de solicitudes.
 const familiaBeneficiariaRoutes = require(
     './routes/familiaBeneficiariaRoutes'
 );
@@ -16,23 +18,27 @@ const solicitudRoutes = require(
     './routes/solicitudRoutes'
 );
 
-// Configuración de las variables de entorno.
-dotenv.config();
-
 const app = express();
 
 // Configuración de los middlewares.
 app.use(cors());
 app.use(express.json());
 
-// Ruta principal.
-app.get('/', (req, res) => {
+// Frontend: el backend muestra la carpeta frontend.
+app.use(express.static(
+    path.join(__dirname, '../../frontend')
+));
 
-    res.json({
-        mensaje: 'API de Donaciones CR funcionando correctamente'
-    });
-});
+// Módulo de acceso y administración - Gabriel.
+app.use('/api', require('./routes/accesoRoutes'));
+app.use('/api', require('./routes/categoriaRoutes'));
+app.use('/api', require('./routes/organizacionRoutes'));
+app.use('/api', require('./routes/incidenciaRoutes'));
 
+// Módulo de donaciones - Génesis.
+app.use('/api', require('./routes/donacionRoutes'));
+
+// Módulo de solicitudes y entregas - Joshua.
 if (process.env.PRUEBAS_LOCALES === 'true') {
 
     app.use('/api/familias', familiaBeneficiariaRoutes);
@@ -41,6 +47,17 @@ if (process.env.PRUEBAS_LOCALES === 'true') {
 
     console.log('Rutas de pruebas locales habilitadas');
 }
+
+// Módulo de comunicación - Kembly.
+app.use('/api', require('./routes/comunicacionRoutes'));
+
+// Ruta de prueba para comprobar el servidor.
+app.get('/api/salud', (req, res) => {
+
+    res.json({
+        mensaje: 'API donaciones_cr funcionando'
+    });
+});
 
 // Configuración del puerto.
 const PORT = process.env.PORT || 5000;

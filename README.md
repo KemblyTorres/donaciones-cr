@@ -1,38 +1,81 @@
-# Donaciones CR
+# Plataforma Web de Donación de Bienes — donaciones_cr
 
-Plataforma web para gestionar donaciones de bienes de primera necesidad y artículos reutilizables destinados a comunidades vulnerables en Costa Rica, con MongoDB como base de datos.
+Proyecto final del curso **SC-609 Base de Datos NoSQL** (Universidad Fidélitas), Grupo 6.
 
-Proyecto final del curso SC-609 Base de Datos NoSQL, Universidad Fidélitas. Grupo 6.
+Plataforma web que conecta a personas y organizaciones que quieren donar bienes con familias beneficiarias en Costa Rica. La información se almacena en **MongoDB** (base de datos `donaciones_cr`, 12 colecciones).
 
 ## Equipo y módulos
 
-| Integrante | Módulo | Colecciones |
-| Gabriel Sundell | Acceso y administración | usuarios, organizaciones, categorias, incidencias |
-| Génesis Espinoza Zúñiga | Donaciones y campañas | donaciones, campanas |
-| Joshua Sanchez Vargas | Solicitudes y entregas | solicitudes, familias_beneficiarias, historial_estados |
-| Kembly Torres Ureña | Comunicación, valoraciones y reportes | notificaciones, mensajes, valoraciones |
+| Integrante | Módulo | Colecciones | Rama |
+| Gabriel | Acceso y administración | usuarios, organizaciones, categorias, incidencias | `modulo-acceso-admin` |
+| Génesis | Donaciones y campañas | donaciones, campanas | `modulo-donaciones` |
+| Joshua | Solicitudes y entregas | solicitudes, familias_beneficiarias, historial_estados | `modulo-solicitudes` |
+| Kembly | Comunicación, valoraciones y reportes | notificaciones, mensajes, valoraciones | `modulo-comunicacion` |
+
+## Tecnologías
+
+- **Base de datos:** MongoDB
+- **Backend:** Node.js, Express y Mongoose
+- **Frontend:** HTML, CSS y JavaScript con Bootstrap (consume la API con `fetch`)
 
 ## Estructura del repositorio
 
-backend/              Código del servidor
-frontend/             Pantallas de la aplicación
-database/validators/  Validators $jsonSchema de cada colección
-database/seeds/       Datos de prueba de cada módulo
-docs/                 Documento IEEE y diapositivas
-docs/capturas/        Capturas para los Anexos
+```
+donaciones-cr/
+├── backend/              API (Node.js + Express + Mongoose)
+├── frontend/             Pantallas (HTML, CSS, JavaScript, Bootstrap)
+├── database/
+│   ├── validators/       Validadores $jsonSchema de cada colección
+│   └── seeds/            Datos de prueba
+├── docs/
+│   └── capturas/         Capturas para el documento IEEE
+├── .env.example          Plantilla de variables de entorno
+└── README.md
+```
 
 ## Base de datos
 
-Base de datos `donaciones_cr`, con 12 colecciones: usuarios, organizaciones, familias_beneficiarias, categorias, donaciones, solicitudes, historial_estados, notificaciones, incidencias, campanas, mensajes y valoraciones.
-
-## Flujo de trabajo con Git
-
-- No se trabaja directamente sobre `main`.
-- Cada módulo tiene su propia rama: `modulo-acceso-admin`, `modulo-donaciones`, `modulo-solicitudes` y `modulo-comunicacion`.
-- Commits pequeños y frecuentes, con mensajes claros en español.
-- Los cambios entran a `main` por pull request, revisado por otro integrante.
-- Las credenciales y cadenas de conexión van en un archivo `.env` que nunca se sube. Se sube `.env.example` sin valores reales.
+- Nombre: `donaciones_cr`
+- Los validadores `$jsonSchema` se guardan en `database/validators/` y se aplican en MongoDB.
+- Los datos de prueba están en `database/seeds/`.
 
 ## Cómo ejecutar
 
-Pendiente: se completa cuando el grupo defina las tecnologías.
+### Requisitos
+
+- Node.js (versión LTS)
+- MongoDB en ejecución (local) y MongoDB Compass
+- Git
+
+### Pasos
+
+1. Clonar el repositorio:
+   ```
+   git clone https://github.com/KemblyTorres/donaciones-cr.git
+   cd donaciones-cr
+   ```
+2. Crear el archivo de variables de entorno copiando la plantilla:
+   ```
+   copy .env.example backend\.env
+   ```
+   Luego abrir `backend\.env` y poner las credenciales reales de MongoDB. **Este archivo nunca se sube a GitHub.**
+3. Instalar dependencias del backend:
+   ```
+   cd backend
+   npm install
+   ```
+4. Iniciar el servidor:
+   ```
+   npm run dev
+   ```
+   El servidor corre en `http://localhost:5000`.
+5. Abrir el frontend desde la carpeta `frontend/` (o desde la ruta que sirva el backend).
+
+## Flujo de trabajo con Git
+
+- Cada integrante trabaja **solo en la rama de su módulo**.
+- No se hacen cambios directos en `main`.
+- Los cambios llegan a `main` mediante **Pull Request**, revisado por al menos otro integrante.
+- Commits pequeños y frecuentes, con mensajes claros (por ejemplo: `Agrega login con bcrypt`).
+- Antes de empezar a trabajar: `git pull` de `main` y de la propia rama.
+- Nunca subir `.env`, contraseñas ni `node_modules/`.
