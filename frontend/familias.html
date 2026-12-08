@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Familias beneficiarias - Donaciones CR</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+    <!-- Barra de navegación -->
+    <nav class="navbar navbar-dark bg-success">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                Donaciones CR
+            </a>
+
+            <span class="navbar-text text-white">
+                Familias beneficiarias
+            </span>
+        </div>
+    </nav>
+
+    <main class="container py-4">
+
+        <a href="index.html"
+           class="btn btn-outline-secondary mb-3">
+            Volver al menú
+        </a>
+
+        <h2 class="mb-4">
+            Gestión de familias beneficiarias
+        </h2>
+
+        <!-- Mensajes de éxito y error -->
+        <div id="alerta" aria-live="polite"></div>
+
+        <!-- Filtros de búsqueda -->
+        <div class="card mb-4">
+
+            <div class="card-header">
+                Filtros de búsqueda
+            </div>
+
+            <div class="card-body">
+
+                <form id="formFiltros" class="row g-3">
+
+                    <div class="col-md-6">
+                        <label for="filtroProvincia"
+                               class="form-label">
+                            Provincia
+                        </label>
+
+                        <select id="filtroProvincia"
+                                class="form-select">
+
+                            <option value="">Todas</option>
+                            <option value="San José">San José</option>
+                            <option value="Alajuela">Alajuela</option>
+                            <option value="Cartago">Cartago</option>
+                            <option value="Heredia">Heredia</option>
+                            <option value="Guanacaste">Guanacaste</option>
+                            <option value="Puntarenas">Puntarenas</option>
+                            <option value="Limón">Limón</option>
+
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="filtroEstado"
+                               class="form-label">
+                            Estado
+                        </label>
+
+                        <select id="filtroEstado"
+                                class="form-select">
+
+                            <option value="">Todos</option>
+                            <option value="activa">Activa</option>
+                            <option value="inactiva">Inactiva</option>
+
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+
+                        <button type="submit"
+                                class="btn btn-success">
+                            Buscar
+                        </button>
+
+                        <button type="button"
+                                id="btnLimpiarFiltros"
+                                class="btn btn-secondary">
+                            Limpiar
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        <!-- Formulario de registro y edición -->
+        <div class="card mb-4">
+
+            <div class="card-header bg-success text-white"
+                 id="tituloFormulario">
+
+                Registrar familia beneficiaria
+
+            </div>
+
+            <div class="card-body">
+
+                <form id="formFamilia" class="row g-3">
+
+                    <input type="hidden" id="familiaId">
+
+                    <div class="col-md-6">
+
+                        <label for="nombreResponsable"
+                               class="form-label">
+                            Nombre del responsable
+                        </label>
+
+                        <input type="text"
+                               id="nombreResponsable"
+                               class="form-control"
+                               required>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label for="identificacionResponsable"
+                               class="form-label">
+                            Identificación del responsable
+                        </label>
+
+                        <input type="text"
+                               id="identificacionResponsable"
+                               class="form-control"
+                               required>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label for="telefono"
+                               class="form-label">
+                            Teléfono
+                        </label>
+
+                        <input type="tel"
+                               id="telefono"
+                               class="form-control">
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label for="cantidadIntegrantes"
+                               class="form-label">
+                            Cantidad de integrantes
+                        </label>
+
+                        <input type="number"
+                               id="cantidadIntegrantes"
+                               class="form-control"
+                               min="1"
+                               step="1"
+                               required>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label for="provincia"
+                               class="form-label">
+                            Provincia
+                        </label>
+
+                        <select id="provincia"
+                                class="form-select"
+                                required>
+
+                            <option value="">
+                                Seleccione una provincia
+                            </option>
+
+                            <option value="San José">San José</option>
+                            <option value="Alajuela">Alajuela</option>
+                            <option value="Cartago">Cartago</option>
+                            <option value="Heredia">Heredia</option>
+                            <option value="Guanacaste">Guanacaste</option>
+                            <option value="Puntarenas">Puntarenas</option>
+                            <option value="Limón">Limón</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label for="canton"
+                               class="form-label">
+                            Cantón
+                        </label>
+
+                        <input type="text"
+                               id="canton"
+                               class="form-control"
+                               required>
+
+                    </div>
+
+                    <div class="col-12">
+
+                        <label for="condicionVulnerabilidad"
+                               class="form-label">
+                            Condición de vulnerabilidad
+                        </label>
+
+                        <textarea id="condicionVulnerabilidad"
+                                  class="form-control"
+                                  rows="3"
+                                  required></textarea>
+
+                    </div>
+
+                    <div class="col-12">
+
+                        <button type="submit"
+                                id="btnGuardar"
+                                class="btn btn-success">
+                            Guardar familia
+                        </button>
+
+                        <button type="button"
+                                id="btnLimpiarFormulario"
+                                class="btn btn-secondary">
+                            Limpiar
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        <!-- Listado de familias -->
+        <div class="card mb-4">
+
+            <div class="card-header">
+                Listado de familias beneficiarias
+            </div>
+
+            <div class="card-body">
+
+                <div class="table-responsive">
+
+                    <table class="table table-striped align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Responsable</th>
+                                <th>Identificación</th>
+                                <th>Teléfono</th>
+                                <th>Provincia</th>
+                                <th>Cantón</th>
+                                <th>Integrantes</th>
+                                <th>Condición</th>
+                                <th>Estado</th>
+                                <th>Fecha de registro</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tablaFamilias">
+                            <tr>
+                                <td colspan="10"
+                                    class="text-center text-muted">
+                                    Cargando familias...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <script src="js/familias.js"></script>
+
+</body>
+
+</html>
